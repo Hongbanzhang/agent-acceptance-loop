@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/acceptance-loop/evidence.schema.json",
+  "title": "Acceptance evidence pack",
+  "description": "The machine-readable form of an evidence pack, produced by `acceptance-loop evidence`. Mirrors EVIDENCE.md.",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "contract_id", "task", "contract_hash", "verdict", "criteria"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "generated_at": { "type": "string" },
+    "contract_id": { "type": "string" },
+    "task": { "type": "string" },
+    "contract_hash": { "type": "string", "description": "SHA-256 over the semantic parts of the contract." },
+    "frozen": { "type": "boolean" },
+    "root": { "type": "string", "description": "Absolute workspace root the check ran against." },
+    "verdict": { "type": "string", "enum": ["pass", "fail"] },
+    "scope": { "type": "object" },
+    "changes": {
+      "type": "object",
+      "required": ["baseline_available", "added", "removed", "modified", "changed"],
+      "properties": {
+        "baseline_available": { "type": "boolean" },
+        "added": { "type": "array", "items": { "type": "string" } },
+        "removed": { "type": "array", "items": { "type": "string" } },
+        "modified": { "type": "array", "items": { "type": "string" } },
+        "changed": { "type": "array", "items": { "type": "string" } },
+        "total_line_delta": { "type": ["integer", "null"] },
+        "line_delta_approximated": { "type": "boolean" },
+        "note": { "type": "string" }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "kind": { "type": "string" },
+          "blocking": { "type": "boolean" },
+          "weight": { "type": "integer" },
+          "status": { "type": "string", "enum": ["pass", "fail", "error"] },
+          "exit_code": { "type": ["integer", "null"] },
+          "duration_ms": { "type": "integer" },
+          "matched": {},
+          "error": { "type": ["string", "null"] },
+          "detail": { "type": "string" },
+          "output_tail": { "type": "string" },
+          "output_path": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "blocking_failures": { "type": "array", "items": { "type": "object" } },
+    "unverified": { "type": "array", "items": { "type": "string" } },
+    "usage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ts": { "type": "string" },
+          "model": { "type": "string" },
+          "tokens_input": { "type": "integer" },
+          "tokens_output": { "type": "integer" },
+          "cost": { "type": "number" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "properties": {
+        "created_at": { "type": "string" },
+        "dir": { "type": "string" },
+        "files": { "type": "array", "items": { "type": "string" } },
+        "git_ref": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "audit": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ts": { "type": "string" },
+          "action": { "type": "string", "enum": ["freeze", "amend"] },
+          "contract_id": { "type": "string" },
+          "hash": { "type": "string" },
+          "hash_before": { "type": "string" },
+          "reason": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

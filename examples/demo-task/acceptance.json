@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "EXAMPLE-1",
+  "task": "Add a --dry-run flag to the CLI entry point so commands can be previewed without executing them",
+  "created_at": "2026-01-01T00:00:00Z",
+  "frozen": false,
+  "stop_on_fail": true,
+  "scope": {
+    "allow": ["cli/", "tests/"],
+    "deny": [".env", "secrets/"],
+    "max_files_changed": 8,
+    "max_changed_lines": 200
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "title": "CLI exposes --dry-run",
+      "kind": "command_output",
+      "command": "python -m mycli --help",
+      "expect": "--dry-run",
+      "blocking": true
+    },
+    {
+      "id": "C2",
+      "title": "dry-run mode does not execute the command",
+      "kind": "command_output",
+      "command": "python -m mycli --dry-run run --target x",
+      "expect": "dry-run: (no execution|skipped)",
+      "blocking": true
+    },
+    {
+      "id": "C3",
+      "title": "existing test suite still passes",
+      "kind": "command",
+      "command": "python -m unittest discover -s tests -t .",
+      "expect": "exit 0",
+      "blocking": true
+    },
+    {
+      "id": "C4",
+      "title": "dry-run path is covered by a test",
+      "kind": "file_content",
+      "pattern": "tests/*.py",
+      "expect": "dry_run|dry-run",
+      "match": "any",
+      "blocking": false
+    },
+    {
+      "id": "C5",
+      "title": "change stays within the agreed scope",
+      "kind": "scope_containment",
+      "max_files": 8,
+      "max_lines": 200,
+      "blocking": true
+    }
+  ],
+  "unverified": [
+    "behaviour of the dry-run flag against the real third-party executor (no credentials available in this environment)",
+    "visual layout of the new --help output"
+  ],
+  "notes": "Illustrative contract. Copy it, change the task and criteria, then run `acceptance-loop validate` before freezing."
+}

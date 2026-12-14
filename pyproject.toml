@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "acceptance-loop"
+version = "0.1.0"
+description = "Freeze an acceptance contract, verify agent work only by evidence, and emit a reviewable evidence pack."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "acceptance-loop contributors" }]
+keywords = ["ai-agents", "verification", "acceptance-criteria", "evidence", "audit", "harness"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+acceptance-loop = "acceptance_loop.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Hongbanzhang/agent-acceptance-loop"
+Issues = "https://github.com/Hongbanzhang/agent-acceptance-loop/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

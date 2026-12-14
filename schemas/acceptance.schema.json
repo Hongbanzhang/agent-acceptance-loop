@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/acceptance-loop/acceptance.schema.json",
+  "title": "Acceptance contract",
+  "description": "The frozen, machine-checkable definition of done for one run. Hash is computed over schema_version, id, task, stop_on_fail, scope and criteria only, so freezing or amending does not change what the contract says.",
+  "type": "object",
+  "required": ["schema_version", "id", "task", "criteria"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Contract format version."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short identifier for this contract, e.g. TASK-001."
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One sentence describing what this run must achieve."
+    },
+    "created_at": {
+      "type": "string",
+      "description": "ISO-8601 UTC timestamp of creation."
+    },
+    "frozen": {
+      "type": "boolean",
+      "description": "True once the contract has been locked as the definition of done."
+    },
+    "frozen_at": {
+      "type": "string",
+      "description": "ISO-8601 UTC timestamp of the last freeze."
+    },
+    "amended_at": {
+      "type": "string",
+      "description": "ISO-8601 UTC timestamp of the last amendment."
+    },
+    "amend_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at", "reason"],
+        "properties": {
+          "at": { "type": "string" },
+          "reason": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "stop_on_fail": {
+      "type": "boolean",
+      "description": "Whether a failing blocking criterion stops the run."
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Path prefixes the run may touch. Empty means no restriction."
+        },
+        "deny": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Path prefixes that are never scanned or touched."
+        },
+        "max_files_changed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Upper bound on changed files for scope_containment. 0 means unbounded."
+        },
+        "max_changed_lines": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Upper bound on approximate line churn for scope_containment. 0 means unbounded."
+        }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "description": "Human-readable summary of what is checked." },
+          "kind": {
+            "type": "string",
+            "enum": ["command", "command_output", "file_exists", "file_absent", "file_content", "scope_containment"]
+          },
+          "blocking": { "type": "boolean", "description": "Defaults to true; a failing blocking criterion makes the verdict FAIL." },
+          "weight": { "type": "integer", "minimum": 1, "description": "Relative importance, recorded for review." },
+          "command": { "type": "string", "description": "Required for command and command_output; run with the workspace root as cwd." },
+          "expect": {
+            "type": "string",
+            "description": "For command: 'exit <n>' (default 'exit 0'). For command_output and file_content: a regular expression."
+          },
+          "pattern": { "type": "string", "description": "Required for file_exists, file_absent and file_content; a path or glob relative to the workspace root." },
+          "match": { "type": "string", "enum": ["any", "all"], "description": "For file_content: whether one match or every file must match." },
+          "max_files": { "type": "integer", "minimum": 0, "description": "For scope_containment; overrides scope.max_files_changed." },
+          "max_lines": { "type": "integer", "minimum": 0, "description": "For scope_containment; overrides scope.max_changed_lines." },
+          "tail_limit": { "type": "integer", "minimum": 1, "description": "Characters of command output kept in the check record." }
+        }
+      }
+    },
+    "unverified": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Things this run explicitly does not verify. Surfaced in the evidence pack."
+    },
+    "notes": { "type": "string" }
+  }
+}
